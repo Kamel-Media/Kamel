@@ -38,7 +38,7 @@ public fun launcher() {
             4 -> FileSample("files/XlImage.png")
             5 -> FileSample("files/ComposeXml.xml")
             6 -> FileSample("files/Kotlin.svg")
-            7 -> ComposeResourceSample(Res.drawable.parrot)
+            7 -> ComposeResourceSample(Res.drawable.parrot,"Animated parrot")
             else -> Text("Invalid Sample Index")
         }
     }

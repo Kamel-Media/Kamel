@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.rememberResourceEnvironment
  * Sample Compose resource drawable.
  */
 @Composable
-public fun ComposeResourceSample(resourceImage: DrawableResource) {
+public fun ComposeResourceSample(resourceImage: DrawableResource,description: String) {
     val environment = rememberResourceEnvironment()
     val drawable = remember(environment) { ComposeDrawable(resourceImage, environment) }
     val config = remember { KamelConfig { takeFrom(KamelConfig.Default); composeResourcesFetcher() } }
@@ -50,7 +50,7 @@ public fun ComposeResourceSample(resourceImage: DrawableResource) {
             is Resource.Failure -> Text("Could not load image: ${result.exception.message}")
             is Resource.Success -> Image(
                 painter = BitmapPainter(result.value.animate()),
-                contentDescription = "Animated parrot",
+                contentDescription = description,
                 modifier = Modifier.fillMaxSize(),
             )
         }
