@@ -99,6 +99,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.kamelImageDefault)
+                implementation(projects.kamelFetcher.kamelFetcherResourcesCmp)
                 implementation(compose.foundation)
                 implementation(compose.material)
                 implementation(libs.okio)
