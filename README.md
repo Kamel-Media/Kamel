@@ -82,6 +82,9 @@ kotlin {
                 implementation("media.kamel:kamel-decoder-svg-batik:1.0.9")
                 implementation("media.kamel:kamel-decoder-svg-std:1.0.9")
                 implementation("media.kamel:kamel-decoder-animated-image:1.0.9") // .gif support
+                
+                // optional fetcher for compose multiplatform resources
+                implementation("media.kamel:kamel-fetcher-resources-cmp:1.0.9")
                 // ...
             }
         }
@@ -199,6 +202,34 @@ Assuming there's an `image.png` file in the `/res/raw` directory in the project:
 CompositionLocalProvider(LocalKamelConfig provides androidConfig) {
     asyncPainterResource(R.raw.image)
 }
+```
+
+#### Compose Multiplatform 
+
+For Compose Multiplatform projects you can use the compose multiplatform resource loader:
+
+```kotlin
+dependencies {
+    // core module (required)
+    implementation("media.kamel:kamel-fetcher-resources-cmp:1.0.9")
+    //...
+}
+```
+
+```kotlin
+val environment = rememberResourceEnvironment()
+val drawable = remember(environment) { ComposeDrawable(Res.drawable.parrot, environment) }
+val config = remember { KamelConfig { takeFrom(KamelConfig.Default); composeResourcesFetcher() } }
+val scope = rememberCoroutineScope()
+val density = LocalDensity.current
+val resourceConfig = remember(scope, density) {
+    ResourceConfigBuilder(scope.coroutineContext).apply { this.density = density }.build()
+}
+
+val image by remember(config, drawable, resourceConfig) {
+    config.loadAnimatedImageResource(drawable, resourceConfig)
+}.collectAsState(Resource.Loading(0f), resourceConfig.coroutineContext)
+//... use the image 
 ```
 
 ### Configuring an image resource
