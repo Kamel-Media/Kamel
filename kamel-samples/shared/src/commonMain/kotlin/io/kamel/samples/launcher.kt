@@ -10,8 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
-import io.kamel.samples.generated.resources.Res
-import io.kamel.samples.generated.resources.parrot
 
 @Composable
 public fun launcher() {
@@ -39,7 +37,7 @@ public fun launcher() {
             4 -> FileSample("files/XlImage.png")
             5 -> FileSample("files/ComposeXml.xml")
             6 -> FileSample("files/Kotlin.svg")
-            7 -> ComposeResourceSample(Res.drawable.parrot, "gif")
+            7 -> ComposeResourceSample()
 
             else -> Text("Invalid Sample Index")
         }

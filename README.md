@@ -149,7 +149,8 @@ On web, `file://` URLs are looked up in the
 from the server hosting the page.
 
 `asyncPainterResource` can be used to load SVG, XML, JPEG, and PNG by default depending on the
-platform implementation.
+platform implementation. The format is detected from the content of the image, so URLs
+don't need a file extension.
 
 `asyncPainterResource` returns a `Resource<Painter>` object which can be used to display the image
 using `KamelImage` composable.
@@ -219,12 +220,8 @@ val composeResourcesConfig = KamelConfig {
     composeResourcesFetcher()
 }
 
-val environment = rememberResourceEnvironment()
-
 CompositionLocalProvider(LocalKamelConfig provides composeResourcesConfig) {
-    asyncPainterResource(ComposeDrawable(Res.drawable.image, environment))
-    // gif, svg and xml files need their extension
-    asyncPainterResource(ComposeDrawable(Res.drawable.animation, environment, "gif"))
+    asyncPainterResource(composeDrawable(Res.drawable.image))
 }
 ```
 
