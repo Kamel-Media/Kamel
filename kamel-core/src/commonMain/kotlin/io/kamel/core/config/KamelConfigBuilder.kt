@@ -102,7 +102,7 @@ public fun KamelConfigBuilder.httpUrlFetcher(
 public fun KamelConfigBuilder.httpUrlFetcher(
     block: HttpClientConfig<*>.() -> Unit = {}
 ): Unit {
-    // Created on first use, since on native the default config can be created before Ktor's engine is registered
+    // Lazy to work around an initialization order race on native: this can run before Ktor registers its engine
     fetcher(HttpUrlFetcher(lazy { HttpClient(block) }))
 }
 
