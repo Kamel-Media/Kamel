@@ -101,7 +101,10 @@ public fun KamelConfigBuilder.httpUrlFetcher(
  */
 public fun KamelConfigBuilder.httpUrlFetcher(
     block: HttpClientConfig<*>.() -> Unit = {}
-): Unit = fetcher(HttpUrlFetcher(HttpClient(block)))
+): Unit {
+    // Created on first use, since on native the default config can be created before Ktor's engine is registered
+    fetcher(HttpUrlFetcher(lazy { HttpClient(block) }))
+}
 
 /**
  * Adds a Localhost [Url] fetcher to the [KamelConfigBuilder].
