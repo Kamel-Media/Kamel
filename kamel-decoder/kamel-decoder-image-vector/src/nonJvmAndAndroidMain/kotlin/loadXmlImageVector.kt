@@ -21,6 +21,6 @@ internal fun loadXmlImageVector(
     xmlString: String,
     density: Density
 ): ImageVector {
-    val element: Element = XML.decodeFromString(xmlString)
+    val element: Element = XML.v1.decodeFromString(xmlString)
     return element.parseVectorRoot(density)
 }
