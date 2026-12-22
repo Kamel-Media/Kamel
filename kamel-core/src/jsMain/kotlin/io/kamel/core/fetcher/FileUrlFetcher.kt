@@ -11,10 +11,14 @@ import kotlinx.coroutines.await
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import org.w3c.files.Blob
+import kotlin.js.Promise
 import kotlin.reflect.KClass
 
 /**
- * Fetcher that fetches [ByteReadChannel] from the localhost using [Url].
+ * Fetcher that fetches [ByteReadChannel] from a `file://` [Url].
+ *
+ * The path is looked up in the origin private file system, then requested from the server hosting the page.
  */
 internal actual val FileUrlFetcher = object : Fetcher<Url> {
     override val inputDataKClass: KClass<Url> = Url::class
@@ -29,7 +33,8 @@ internal actual val FileUrlFetcher = object : Fetcher<Url> {
     ): Flow<Resource<ByteReadChannel>> = flow {
         val filePath = data.encodedPath
         // RequestInit() sets `cache` to null, which browsers reject
-        val blob = window.fetch(data.encodedPath, js("({})")).await().blob().await()
+        val blob = findPrivateFile(filePath).await()
+            ?: window.fetch(data.encodedPath, js("({})")).await().blob().await()
         val file = File(
             org.w3c.files.File(
                 arrayOf(blob), filePath
@@ -39,3 +44,21 @@ internal actual val FileUrlFetcher = object : Fetcher<Url> {
         emit(Resource.Success(byteReadChannel.value, FileFetcher.source))
     }
 }
+
+/**
+ * Finds a file in the [origin private file system](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system).
+ * Resolves to null if it doesn't exist or the file system isn't available.
+ */
+private fun findPrivateFile(encodedPath: String): Promise<Blob?> = js(
+    """
+    Promise.resolve().then(function () {
+        var segments = encodedPath.split('/').filter(Boolean).map(decodeURIComponent);
+        var name = segments.pop();
+        return segments.reduce(function (directory, segment) {
+            return directory.then(function (it) { return it.getDirectoryHandle(segment); });
+        }, navigator.storage.getDirectory())
+            .then(function (it) { return it.getFileHandle(name); })
+            .then(function (it) { return it.getFile(); });
+    }).catch(function () { return null; })
+    """
+)

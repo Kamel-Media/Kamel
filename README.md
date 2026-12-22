@@ -141,6 +141,10 @@ asyncPainterResource(data = URL("https://www.example.com/image.jpg"))
 // and more...
 ```
 
+On web, `file://` URLs are looked up in the
+[origin private file system](https://fs.spec.whatwg.org/#origin-private-file-system), then requested
+from the server hosting the page.
+
 `asyncPainterResource` can be used to load SVG, XML, JPEG, and PNG by default depending on the
 platform implementation.
 

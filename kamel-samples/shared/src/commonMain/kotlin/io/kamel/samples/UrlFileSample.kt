@@ -2,22 +2,34 @@ package io.kamel.samples
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
+import androidx.compose.material.Button
+import androidx.compose.material.Text
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
-import okio.Path.Companion.toPath
+import kotlinx.coroutines.launch
 
 
 @Composable
 internal fun UrlFileSample(resourceFileName: String) {
-    val absolutePath = fileSystem.canonicalize("./src/commonMain/composeResources/$resourceFileName".toPath()).toString()
+    val scope = rememberCoroutineScope()
+    var url: String? by remember { mutableStateOf(null) }
+
+    LaunchedEffect(resourceFileName) {
+        url = getFileUrl(resourceFileName)
+    }
 
     Column {
-        val painterResource = asyncPainterResource("file://$absolutePath")
-        KamelImage({ painterResource },
-            contentDescription = resourceFileName,
-            modifier = Modifier.fillMaxSize(),
-            onFailure = { throw it })
+        chooseFile?.let { chooseFile ->
+            Button(onClick = { scope.launch { chooseFile()?.let { url = it } } }) { Text("Choose image") }
+        }
+        url?.let { url ->
+            Text(url)
+            KamelImage({ asyncPainterResource(url) },
+                contentDescription = url,
+                modifier = Modifier.fillMaxSize(),
+                onFailure = { throw it })
+        }
     }
 }
