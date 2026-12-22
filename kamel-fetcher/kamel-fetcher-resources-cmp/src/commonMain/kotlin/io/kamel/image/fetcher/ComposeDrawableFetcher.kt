@@ -12,11 +12,18 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.getDrawableResourceBytes
 
-// Wrap the env and drawable together for ease of fetching
+/**
+ * A Compose Multiplatform drawable that Kamel can load.
+ * @param extension The file extension, needed for "gif", "svg" and "xml" files.
+ */
 public data class ComposeDrawable(
     val resource: DrawableResource,
     val environment: ResourceEnvironment,
-)
+    val extension: String = "",
+) {
+    // Kamel chooses the decoder from the end of this string. Compose doesn't expose the file name.
+    override fun toString(): String = "ComposeDrawable.$extension"
+}
 
 /**
  * Resource fetcher for compose resource drawables.

@@ -10,14 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
-import media.kamel.kamel_samples.generated.resources.Res
-import media.kamel.kamel_samples.generated.resources.parrot
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import io.kamel.samples.generated.resources.Res
+import io.kamel.samples.generated.resources.parrot
 
 @Composable
 public fun launcher() {
     var tabIndex by remember { mutableStateOf(0) }
-    val tabs = listOf("Gallery", "Gif", "Bitmap", "Bitmap-localhost", "Xl Bitmap", "Xml", "Svg", "Compose Resource Sample")
+    val tabs = listOf("Gallery", "Gif", "Bitmap", "Bitmap-localhost", "Xl Bitmap", "Xml", "Svg", "Compose Resource")
     Column {
         ScrollableTabRow(selectedTabIndex = tabIndex) {
             tabs.forEachIndexed { index, title ->
@@ -40,13 +39,12 @@ public fun launcher() {
             4 -> FileSample("files/XlImage.png")
             5 -> FileSample("files/ComposeXml.xml")
             6 -> FileSample("files/Kotlin.svg")
-            7 -> ComposeResourceSample(Res.drawable.parrot,"Animated parrot")
+            7 -> ComposeResourceSample(Res.drawable.parrot, "gif")
+
             else -> Text("Invalid Sample Index")
         }
     }
 }
-
-
 
 
 @Preview

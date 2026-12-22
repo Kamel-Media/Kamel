@@ -82,7 +82,7 @@ kotlin {
                 implementation("media.kamel:kamel-decoder-svg-batik:1.0.9")
                 implementation("media.kamel:kamel-decoder-svg-std:1.0.9")
                 implementation("media.kamel:kamel-decoder-animated-image:1.0.9") // .gif support
-                
+
                 // optional fetcher for compose multiplatform resources
                 implementation("media.kamel:kamel-fetcher-resources-cmp:1.0.9")
                 // ...
@@ -208,32 +208,24 @@ CompositionLocalProvider(LocalKamelConfig provides androidConfig) {
 }
 ```
 
-#### Compose Multiplatform 
+#### Compose Multiplatform resources
 
-For Compose Multiplatform projects you can use the compose multiplatform resource loader:
+To load an image from Compose Multiplatform resources, you have to add `composeResourcesFetcher` to
+the `KamelConfig`:
 
 ```kotlin
-dependencies {
-    // core module (required)
-    implementation("media.kamel:kamel-fetcher-resources-cmp:1.0.9")
-    //...
+val composeResourcesConfig = KamelConfig {
+    takeFrom(KamelConfig.Default)
+    composeResourcesFetcher()
 }
-```
 
-```kotlin
 val environment = rememberResourceEnvironment()
-val drawable = remember(environment) { ComposeDrawable(Res.drawable.parrot, environment) }
-val config = remember { KamelConfig { takeFrom(KamelConfig.Default); composeResourcesFetcher() } }
-val scope = rememberCoroutineScope()
-val density = LocalDensity.current
-val resourceConfig = remember(scope, density) {
-    ResourceConfigBuilder(scope.coroutineContext).apply { this.density = density }.build()
-}
 
-val image by remember(config, drawable, resourceConfig) {
-    config.loadAnimatedImageResource(drawable, resourceConfig)
-}.collectAsState(Resource.Loading(0f), resourceConfig.coroutineContext)
-//... use the image 
+CompositionLocalProvider(LocalKamelConfig provides composeResourcesConfig) {
+    asyncPainterResource(ComposeDrawable(Res.drawable.image, environment))
+    // gif, svg and xml files need their extension
+    asyncPainterResource(ComposeDrawable(Res.drawable.animation, environment, "gif"))
+}
 ```
 
 ### Configuring an image resource

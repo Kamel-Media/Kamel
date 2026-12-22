@@ -49,5 +49,4 @@ include(
     "kamel-fetcher:kamel-fetcher-resources-android",
     "kamel-fetcher:kamel-fetcher-resources-cmp",
     "kamel-mapper:kamel-mapper-resources-id-android"
-
 )
