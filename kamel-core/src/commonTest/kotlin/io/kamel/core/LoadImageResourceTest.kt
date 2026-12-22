@@ -105,6 +105,9 @@ class LoadImageResourceTest {
     fun testSvgAfterBlankLines() = assertLoads(svg, "\n\n\n\n\n<svg/>")
 
     @Test
+    fun testSvgWithNamespacePrefix() = assertLoads(svg, "<ns0:svg xmlns:ns0=\"http://www.w3.org/2000/svg\"/>")
+
+    @Test
     fun testVector() = assertLoads(vector, "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"/>")
 
     @Test

@@ -118,8 +118,8 @@ private suspend inline fun <reified T : Any> KamelConfig.decode(
     cache: Cache<Any, T>,
 ): T = findDecoderFor<T>().decode(channel, resourceConfig).also { cache[key] = it }
 
-// Skips comments, since they can contain tags too
-private val commentOrElement = Regex("<!--[\\s\\S]*?-->|<([A-Za-z]\\w*)")
+// Skips comments, since they can contain tags too, and namespace prefixes, as in <ns0:svg>
+private val commentOrElement = Regex("<!--[\\s\\S]*?-->|<(?:[\\w.-]+:)?([A-Za-z]\\w*)")
 
 private fun findRootElement(xml: String): String? =
     commentOrElement.findAll(xml).map { it.groupValues[1] }.firstOrNull { it.isNotEmpty() }
