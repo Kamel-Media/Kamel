@@ -4,7 +4,11 @@ plugins {
 
 android {
     namespace = "io.kamel.samples.app"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.kamel.samples"
@@ -12,7 +16,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-        multiDexEnabled = true
     }
 
     compileOptions {

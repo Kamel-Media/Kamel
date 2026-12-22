@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import org.w3c.fetch.Response
 import org.w3c.files.Blob
+import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.reflect.KClass
 
 /**
@@ -26,6 +27,7 @@ internal actual val FileUrlFetcher = object : Fetcher<Url> {
     override val Url.isSupported: Boolean
         get() = protocol.name == "file"
 
+    @OptIn(ExperimentalWasmJsInterop::class)
     override fun fetch(
         data: Url, resourceConfig: ResourceConfig
     ): Flow<Resource<ByteReadChannel>> = flow {
@@ -41,6 +43,7 @@ internal actual val FileUrlFetcher = object : Fetcher<Url> {
     }
 }
 
+@OptIn(ExperimentalWasmJsInterop::class)
 internal fun <T : JsAny> jsArrayOf(vararg elements: T?): JsArray<T?> {
     val array = JsArray<T?>()
     for (i in elements.indices) {

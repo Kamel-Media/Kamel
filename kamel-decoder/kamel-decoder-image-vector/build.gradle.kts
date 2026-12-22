@@ -14,7 +14,11 @@ kotlin {
 
     android {
         namespace = "io.kamel.decoder.image.vector"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 21
     }
     jvm()
@@ -43,10 +47,16 @@ kotlin {
             }
         }
 
-        val nonJvmAndAndroidMain by creating {
+        val nonJvmAndAndroidMain = create("nonJvmAndAndroidMain") {
             dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.pdvrieze.xmlutil.serialization)
+            }
+        }
+
+        jvmMain {
+            dependencies {
+                implementation(libs.compose.components.resources)
             }
         }
 
