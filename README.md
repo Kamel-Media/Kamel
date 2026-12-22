@@ -149,7 +149,8 @@ On web, `file://` URLs are looked up in the
 from the server hosting the page.
 
 `asyncPainterResource` can be used to load SVG, XML, JPEG, and PNG by default depending on the
-platform implementation.
+platform implementation. The format is detected from the content of the image, so URLs
+don't need a file extension.
 
 `asyncPainterResource` returns a `Resource<Painter>` object which can be used to display the image
 using `KamelImage` composable.
