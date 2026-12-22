@@ -30,7 +30,7 @@ androidsvg = "1.4"
 batik = "1.20"
 slf4j = "2.0.20"
 annotation = "1.10.0"
-core-ctx = "1.19.0"
+core-ctx = "1.20.0"
 ui-tooling = "1.13.1"
 
 [libraries]
