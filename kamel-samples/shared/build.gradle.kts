@@ -84,6 +84,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.kamelImageDefault)
+                implementation(projects.kamelFetcher.kamelFetcherResourcesCmp)
                 implementation(libs.compose.foundation)
                 implementation(libs.compose.material)
                 implementation(libs.okio)

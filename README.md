@@ -82,6 +82,9 @@ kotlin {
                 implementation("media.kamel:kamel-decoder-svg-batik:1.0.9")
                 implementation("media.kamel:kamel-decoder-svg-std:1.0.9")
                 implementation("media.kamel:kamel-decoder-animated-image:1.0.9") // .gif support
+
+                // optional fetcher for compose multiplatform resources
+                implementation("media.kamel:kamel-fetcher-resources-cmp:1.0.9")
                 // ...
             }
         }
@@ -202,6 +205,26 @@ Assuming there's an `image.png` file in the `/res/raw` directory in the project:
 ```kotlin
 CompositionLocalProvider(LocalKamelConfig provides androidConfig) {
     asyncPainterResource(R.raw.image)
+}
+```
+
+#### Compose Multiplatform resources
+
+To load an image from Compose Multiplatform resources, you have to add `composeResourcesFetcher` to
+the `KamelConfig`:
+
+```kotlin
+val composeResourcesConfig = KamelConfig {
+    takeFrom(KamelConfig.Default)
+    composeResourcesFetcher()
+}
+
+val environment = rememberResourceEnvironment()
+
+CompositionLocalProvider(LocalKamelConfig provides composeResourcesConfig) {
+    asyncPainterResource(ComposeDrawable(Res.drawable.image, environment))
+    // gif, svg and xml files need their extension
+    asyncPainterResource(ComposeDrawable(Res.drawable.animation, environment, "gif"))
 }
 ```
 
