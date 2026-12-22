@@ -5,41 +5,21 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.multiplatform)
     alias(libs.plugins.org.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.com.android.library)
+    alias(libs.plugins.com.android.kotlin.multiplatform.library)
     alias(libs.plugins.com.vanniktech.maven.publish)
-}
-
-android {
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 21
-        multiDexEnabled = true
-    }
-
-    namespace = "io.kamel.image.defaults"
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
-
 }
 
 kotlin {
     explicitApi = ExplicitApiMode.Warning
 
-    androidTarget {
-        publishLibraryVariants("release", "debug")
+    android {
+        namespace = "io.kamel.image.defaults"
+        compileSdk = 36
+        minSdk = 21
+        withHostTest {}
     }
     jvm()
-    js(IR) {
+    js {
         useEsModules()
         browser()
     }
@@ -49,30 +29,28 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
-    iosX64()
-    macosX64()
     macosArm64()
     applyDefaultHierarchyTemplate()
 
     sourceSets {
 
-        val commonMain by getting {
+        commonMain {
             dependencies {
                 api(projects.kamelImage)
                 api(projects.kamelDecoder.kamelDecoderSvgStd)
                 api(projects.kamelDecoder.kamelDecoderImageBitmap)
                 api(projects.kamelDecoder.kamelDecoderImageVector)
                 api(projects.kamelDecoder.kamelDecoderAnimatedImage)
-                implementation(compose.foundation)
+                implementation(libs.compose.foundation)
             }
         }
 
-        val commonJvmMain by creating {
-            dependsOn(commonMain)
+        create("commonJvmMain") {
+            dependsOn(commonMain.get())
         }
 
         jvmMain {
-            dependsOn(commonJvmMain)
+            dependsOn(get("commonJvmMain"))
             dependencies {
                 api(projects.kamelFetcher.kamelFetcherResourcesJvm)
                 implementation(libs.ktor.client.cio)
@@ -81,7 +59,7 @@ kotlin {
 
         androidMain {
             resources.srcDirs("src/commonJvmMain/resources")
-            dependsOn(commonJvmMain)
+            dependsOn(get("commonJvmMain"))
             dependencies {
                 api(projects.kamelFetcher.kamelFetcherResourcesAndroid)
                 api(projects.kamelMapper.kamelMapperResourcesIdAndroid)
@@ -89,26 +67,26 @@ kotlin {
             }
         }
 
-        val nonJvmMain by creating {
-            dependsOn(commonMain)
+        create("nonJvmMain") {
+            dependsOn(commonMain.get())
         }
 
         jsMain {
-            dependsOn(nonJvmMain)
+            dependsOn(get("nonJvmMain"))
             dependencies {
                 implementation(libs.ktor.client.js)
             }
         }
 
-        val wasmJsMain by getting {
-            dependsOn(nonJvmMain)
+        wasmJsMain {
+            dependsOn(get("nonJvmMain"))
             dependencies {
                 implementation(libs.ktor.client.js)
             }
         }
 
         nativeMain {
-            dependsOn(nonJvmMain)
+            dependsOn(get("nonJvmMain"))
         }
 
         appleMain {
