@@ -220,12 +220,8 @@ val composeResourcesConfig = KamelConfig {
     composeResourcesFetcher()
 }
 
-val environment = rememberResourceEnvironment()
-
 CompositionLocalProvider(LocalKamelConfig provides composeResourcesConfig) {
-    asyncPainterResource(ComposeDrawable(Res.drawable.image, environment))
-    // gif, svg and xml files need their extension
-    asyncPainterResource(ComposeDrawable(Res.drawable.animation, environment, "gif"))
+    asyncPainterResource(composeDrawable(Res.drawable.image))
 }
 ```
 

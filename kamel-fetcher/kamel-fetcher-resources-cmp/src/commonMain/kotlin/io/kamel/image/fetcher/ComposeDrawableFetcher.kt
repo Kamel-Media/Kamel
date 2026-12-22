@@ -1,5 +1,6 @@
 package io.kamel.image.fetcher
 
+import androidx.compose.runtime.Composable
 import io.kamel.core.DataSource
 import io.kamel.core.Resource
 import io.kamel.core.config.KamelConfigBuilder
@@ -11,19 +12,23 @@ import kotlinx.coroutines.flow.flow
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.getDrawableResourceBytes
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 
 /**
  * A Compose Multiplatform drawable that Kamel can load.
- * @param extension The file extension, needed for "gif", "svg" and "xml" files.
+ * @see composeDrawable
  */
 public data class ComposeDrawable(
     val resource: DrawableResource,
     val environment: ResourceEnvironment,
-    val extension: String = "",
-) {
-    // Kamel chooses the decoder from the end of this string. Compose doesn't expose the file name.
-    override fun toString(): String = "ComposeDrawable.$extension"
-}
+)
+
+/**
+ * Creates a [ComposeDrawable] for the current theme, language and screen density.
+ */
+@Composable
+public fun composeDrawable(resource: DrawableResource): ComposeDrawable =
+    ComposeDrawable(resource, rememberResourceEnvironment())
 
 /**
  * Resource fetcher for compose resource drawables.
