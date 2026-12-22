@@ -21,6 +21,7 @@ kotlin {
             }
         }
         minSdk = 28
+        androidResources.enable = true
         packaging {
             resources {
                 excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1")
