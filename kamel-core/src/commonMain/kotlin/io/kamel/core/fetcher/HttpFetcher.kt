@@ -16,7 +16,11 @@ import kotlin.reflect.KClass
 /**
  * Fetcher that fetches [ByteReadChannel] from network using [Url].
  */
-internal class HttpUrlFetcher(private val client: HttpClient) : Fetcher<Url> {
+internal class HttpUrlFetcher(client: Lazy<HttpClient>) : Fetcher<Url> {
+
+    constructor(client: HttpClient) : this(lazyOf(client))
+
+    private val client by client
 
     override val inputDataKClass: KClass<Url> = Url::class
 

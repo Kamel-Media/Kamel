@@ -14,7 +14,11 @@ kotlin {
 
     android {
         namespace = "io.kamel.decoder.animated.image"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 21
     }
     jvm()

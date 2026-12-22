@@ -10,7 +10,7 @@ kotlin {
     jvm()
     applyDefaultHierarchyTemplate()
     sourceSets {
-        val jvmMain by getting {
+        jvmMain {
             dependencies {
                 implementation(projects.kamelCore)
                 // todo: remove ktor dependency related to https://github.com/Kamel-Media/Kamel/issues/35

@@ -10,7 +10,11 @@ kotlin {
     explicitApi = ExplicitApiMode.Warning
     android {
         namespace = "io.kamel.fetcher.resources.android"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 21
         withHostTest {}
     }

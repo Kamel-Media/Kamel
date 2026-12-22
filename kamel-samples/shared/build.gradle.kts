@@ -15,7 +15,11 @@ kotlin {
 
     android {
         namespace = "io.kamel.samples"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 28
         packaging {
             resources {
@@ -109,7 +113,7 @@ kotlin {
             dependencies {
                 implementation(projects.kamelDecoder.kamelDecoderSvgBatik)
                 implementation(projects.kamelFetcher.kamelFetcherResourcesJvm)
-                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui)
                 implementation(libs.slf4j)
             }
         }

@@ -14,7 +14,11 @@ kotlin {
 
     android {
         namespace = "io.kamel.image"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 21
         withHostTest {}
     }
@@ -58,14 +62,14 @@ kotlin {
 
         getByName("desktopJvmTest") {
             dependencies {
-                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui)
             }
         }
 
         getByName("desktopJvmMain") {
             dependsOn(get("commonJvmMain"))
             dependencies {
-                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui)
             }
         }
         androidMain {
