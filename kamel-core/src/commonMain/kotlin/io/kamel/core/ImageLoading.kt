@@ -7,6 +7,7 @@ import io.kamel.core.cache.Cache
 import io.kamel.core.config.KamelConfig
 import io.kamel.core.config.ResourceConfig
 import io.kamel.core.decoder.Decoder
+import io.kamel.core.decoder.PeekableContent
 import io.kamel.core.fetcher.Fetcher
 import io.kamel.core.mapper.Mapper
 import io.kamel.core.utils.findDecoderFor
@@ -69,7 +70,7 @@ public fun KamelConfig.loadAnimatedImageResource(
 ): Flow<Resource<AnimatedImage>> = loadResource(data, dataKClass, resourceConfig, animatedImageCache)
 
 /**
- * Loads an image of any supported format, choosing the decoder from the content of the image.
+ * Loads an image of any supported format, choosing the decoder from the content of the image with [Decoder.canDecode].
  * @see Fetcher
  * @see Decoder
  * @see Mapper
@@ -93,36 +94,26 @@ public fun KamelConfig.loadImageResource(
 }.catch { emit(Resource.Failure(it)) }
 
 private suspend fun KamelConfig.decodeImage(channel: ByteReadChannel, key: Any, resourceConfig: ResourceConfig): Any {
-    val start = channel.peek(4)?.toByteArray()?.decodeToString().orEmpty()
-    if (start == "GIF8" && decoders.any { it.outputKClass == AnimatedImage::class }) {
-        return decode(channel, key, resourceConfig, animatedImageCache)
-    }
-
-    val textStart = start.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
-    if (textStart.isNotEmpty() && !textStart.startsWith('<')) {
-        return decode(channel, key, resourceConfig, imageBitmapCache)
-    }
-
-    val bytes = channel.toByteArray()
-    return when (findRootElement(bytes.decodeToString())) {
-        "svg" -> decode(ByteReadChannel(bytes), key, resourceConfig, svgCache)
-        "vector" -> decode(ByteReadChannel(bytes), key, resourceConfig, imageVectorCache)
-        else -> decode(ByteReadChannel(bytes), key, resourceConfig, imageBitmapCache)
+    val content = PeekableContent(channel)
+    val type = decoders.findLast { it.outputKClass in imageTypes && it.canDecode(content) == true }?.outputKClass
+    return when (type) {
+        Painter::class -> decode(channel, key, resourceConfig, svgCache)
+        ImageVector::class -> decode(channel, key, resourceConfig, imageVectorCache)
+        AnimatedImage::class -> decode(channel, key, resourceConfig, animatedImageCache)
+        else -> decode(channel, key, resourceConfig, imageBitmapCache)
     }
 }
+
+private val imageTypes = setOf<KClass<*>>(ImageBitmap::class, Painter::class, ImageVector::class, AnimatedImage::class)
 
 private suspend inline fun <reified T : Any> KamelConfig.decode(
     channel: ByteReadChannel,
     key: Any,
     resourceConfig: ResourceConfig,
     cache: Cache<Any, T>,
-): T = findDecoderFor<T>().decode(channel, resourceConfig).also { cache[key] = it }
-
-// Skips comments, since they can contain tags too, and namespace prefixes, as in <ns0:svg>
-private val commentOrElement = Regex("<!--[\\s\\S]*?-->|<(?:[\\w.-]+:)?([A-Za-z]\\w*)")
-
-private fun findRootElement(xml: String): String? =
-    commentOrElement.findAll(xml).map { it.groupValues[1] }.firstOrNull { it.isNotEmpty() }
+): T = findDecoderFor(T::class, PeekableContent(channel))
+    .decode(channel, resourceConfig)
+    .also { cache[key] = it }
 
 private inline fun <reified T : Any> KamelConfig.loadResource(
     data: Any,
@@ -137,14 +128,9 @@ private inline fun <reified T : Any> KamelConfig.loadResource(
         emit(resource)
     } else {
         val fetcher = findFetcherFor(output)
-        val decoder = findDecoderFor<T>()
         val bytesFlow = fetcher.fetch(output, resourceConfig)
         val dataFlow = bytesFlow.map { resource ->
-            resource.map { channel ->
-                decoder.decode(channel, resourceConfig).also {
-                    cache[output] = it
-                }
-            }
+            resource.map { channel -> decode(channel, output, resourceConfig, cache) }
         }
         emitAll(dataFlow)
     }

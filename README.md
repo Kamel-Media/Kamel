@@ -373,6 +373,29 @@ val customKamelConfig = KamelConfig {
 
 ```
 
+#### Multiple decoders
+
+You can register several decoders with the same output type, such as one `Decoder<ImageBitmap>` per file format.
+Override `canDecode` to tell Kamel which images a decoder is for, and register format-specific decoders after general
+ones, since the last matching decoder is used:
+
+```kotlin
+object MyFormatDecoder : Decoder<ImageBitmap> {
+    override val outputKClass = ImageBitmap::class
+    override suspend fun canDecode(content: PeekableContent): Boolean =
+        content.peek(4).decodeToString() == "MYFT" // the file signature
+    override suspend fun decode(channel: ByteReadChannel, resourceConfig: ResourceConfig): ImageBitmap = TODO()
+}
+
+KamelConfig {
+    takeFrom(KamelConfig.Default) // decodes everything else
+    decoder(MyFormatDecoder)
+}
+```
+
+If you don't use the default SVG, XML or GIF decoder, your own decoder for that type has to override `canDecode`.
+Otherwise, Kamel loads those images as bitmaps.
+
 #### Memory cache size (number of entries to cache)
 
 Kamel provides a generic `Cache<K,V>` interface, the default implementation uses LRU memory cache

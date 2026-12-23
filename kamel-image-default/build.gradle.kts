@@ -49,6 +49,14 @@ kotlin {
             }
         }
 
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.ktor.client.core)
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
+
         create("commonJvmMain") {
             dependsOn(commonMain.get())
         }

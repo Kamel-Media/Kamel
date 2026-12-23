@@ -13,6 +13,8 @@ import com.caverock.androidsvg.PreserveAspectRatio
 import com.caverock.androidsvg.SVG
 import io.kamel.core.config.ResourceConfig
 import io.kamel.core.decoder.Decoder
+import io.kamel.core.decoder.PeekableContent
+import io.kamel.core.utils.findXmlRootElement
 import io.ktor.utils.io.*
 import io.ktor.utils.io.jvm.javaio.*
 import kotlin.math.ceil
@@ -22,6 +24,8 @@ internal actual val SvgDecoder = object : Decoder<Painter> {
 
     override val outputKClass: KClass<Painter>
         get() = Painter::class
+
+    override suspend fun canDecode(content: PeekableContent): Boolean = findXmlRootElement(content) == "svg"
 
     override suspend fun decode(channel: ByteReadChannel, resourceConfig: ResourceConfig): Painter {
         val svg = SVG.getFromInputStream(channel.toInputStream())

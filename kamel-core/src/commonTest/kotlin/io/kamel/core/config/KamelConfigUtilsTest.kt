@@ -3,6 +3,7 @@ package io.kamel.core.config
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.kamel.core.decoder.Decoder
+import io.kamel.core.decoder.PeekableContent
 import io.kamel.core.fetcher.HttpUrlFetcher
 import io.kamel.core.mapper.Mapper
 import io.kamel.core.tests.HttpMockEngine
@@ -11,6 +12,7 @@ import io.kamel.core.utils.*
 import io.ktor.http.*
 import io.ktor.utils.io.*
 import kotlin.reflect.KClass
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFails
 import kotlin.test.assertTrue
@@ -71,16 +73,16 @@ class KamelConfigUtilsTest {
     }
 
     @Test
-    fun testFindDecoder() {
-        val decoder = config.findDecoderFor<ImageBitmap>()
+    fun testFindDecoder() = runTest {
+        val decoder = config.findDecoderFor(ImageBitmap::class, PeekableContent(ByteReadChannel.Empty))
 
         assertTrue { decoder is FakeImageBitmapDecoder }
     }
 
     @Test
-    fun testFindInvalidDecoder() {
+    fun testFindInvalidDecoder() = runTest {
         assertFails {
-            config.findDecoderFor<ImageVector>()
+            config.findDecoderFor(ImageVector::class, PeekableContent(ByteReadChannel.Empty))
         }
     }
 
