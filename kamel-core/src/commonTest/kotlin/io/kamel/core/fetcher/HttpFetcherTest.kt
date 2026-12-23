@@ -6,6 +6,7 @@ import io.kamel.core.config.ResourceConfigBuilder
 import io.kamel.core.getOrNull
 import io.kamel.core.isLoading
 import io.kamel.core.map
+import io.kamel.core.tests.ComposeResourcesTest
 import io.kamel.core.tests.HttpMockEngine
 import io.ktor.client.*
 import io.ktor.http.*
@@ -16,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class HttpUrlFetcherTest {
+class HttpUrlFetcherTest : ComposeResourcesTest() {
 
     private val fetcher: HttpUrlFetcher = HttpUrlFetcher(HttpClient(HttpMockEngine))
 

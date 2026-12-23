@@ -74,5 +74,6 @@ apache-batik-transcoder = { module = "org.apache.xmlgraphics:batik-transcoder", 
 apache-batik-codec = { module = "org.apache.xmlgraphics:batik-codec", version.ref = "batik" }
 slf4j = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "ui-tooling" }
+androidx-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "ui-tooling" }
 
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

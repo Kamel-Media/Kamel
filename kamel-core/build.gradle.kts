@@ -92,6 +92,11 @@ kotlin {
 
         getByName("androidHostTest") {
             dependsOn(commonJvmTest)
+            // Compose doesn't include test resources in Android host tests, so use the ones prepared for the desktop tests
+            resources.srcDir(tasks.named("assembleDesktopTestResources"))
+            dependencies {
+                implementation(libs.robolectric)
+            }
         }
 
         create("nonJvmMain") {

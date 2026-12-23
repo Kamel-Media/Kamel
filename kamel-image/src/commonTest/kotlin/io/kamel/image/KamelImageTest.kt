@@ -23,7 +23,7 @@ private const val ImageTag = "Image"
 private const val ErrorMessage = "Error"
 
 @OptIn(ExperimentalTestApi::class)
-class KamelImageTest {
+class KamelImageTest : ComposeUiTestBase() {
 
 
     @Test
