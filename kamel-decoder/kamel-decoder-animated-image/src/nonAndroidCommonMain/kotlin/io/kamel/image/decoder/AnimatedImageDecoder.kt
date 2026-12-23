@@ -3,6 +3,7 @@ package io.kamel.image.decoder
 import io.kamel.core.AnimatedImage
 import io.kamel.core.config.ResourceConfig
 import io.kamel.core.decoder.Decoder
+import io.kamel.core.decoder.PeekableContent
 import io.ktor.util.*
 import io.ktor.utils.io.*
 import org.jetbrains.skia.Codec
@@ -17,6 +18,8 @@ import kotlin.reflect.KClass
 internal actual val AnimatedImageDecoder = object : Decoder<AnimatedImage> {
 
     override val outputKClass: KClass<AnimatedImage> = AnimatedImage::class
+
+    override suspend fun canDecode(content: PeekableContent): Boolean = isGif(content)
 
     override suspend fun decode(
         channel: ByteReadChannel, resourceConfig: ResourceConfig

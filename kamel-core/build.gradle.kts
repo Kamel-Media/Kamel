@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.multiplatform)
     alias(libs.plugins.org.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.com.android.library)
+    alias(libs.plugins.com.android.kotlin.multiplatform.library)
     alias(libs.plugins.com.vanniktech.maven.publish)
 }
 
@@ -13,11 +13,18 @@ kotlin {
     compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
     explicitApi = ExplicitApiMode.Warning
 
-    androidTarget {
-        publishLibraryVariants("release", "debug")
+    android {
+        namespace = "io.kamel.core.cache"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 21
+        withHostTest {}
     }
     jvm("desktop")
-    js(IR) {
+    js {
         useEsModules()
         browser()
     }
@@ -28,8 +35,6 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
-    iosX64()
-    macosX64()
     macosArm64()
 
     applyDefaultHierarchyTemplate()
@@ -41,87 +46,69 @@ kotlin {
             }
         }
 
-        val commonMain by getting {
+        commonMain {
             dependencies {
-                implementation(compose.foundation)
-                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.compose.foundation)
                 implementation(libs.ktor.client.core)
                 implementation(libs.okio)
                 implementation(libs.cache4k)
                 // todo: remove this https://youtrack.jetbrains.com/issue/CMP-4442
-                implementation(compose.components.resources)
+                implementation(libs.compose.components.resources)
             }
         }
 
-        val commonTest by getting {
+        commonTest {
             dependencies {
                 implementation(kotlin("test"))
                 implementation(libs.ktor.client.mock)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.okio.fakefilesystem)
-                implementation(compose.components.resources)
+                implementation(libs.compose.components.resources)
             }
         }
 
         val commonJvmMain = create("commonJvmMain") {
-            dependsOn(commonMain)
+            dependsOn(commonMain.get())
         }
 
         val commonJvmTest = create("commonJvmTest") {
-            dependsOn(commonTest)
+            dependsOn(getByName("commonTest"))
         }
 
-        val desktopMain by getting {
+        getByName("desktopMain") {
             dependsOn(commonJvmMain)
         }
 
-        val desktopTest by getting {
+        getByName("desktopTest") {
             dependsOn(commonJvmTest)
         }
 
-        val androidMain by getting {
+        androidMain {
             dependsOn(commonJvmMain)
             dependencies {
                 implementation(libs.androidx.startup)
             }
         }
 
-        val androidUnitTest by getting {
+        getByName("androidHostTest") {
             dependsOn(commonJvmTest)
         }
 
-        val nonJvmMain by creating {
-            dependsOn(commonMain)
+        create("nonJvmMain") {
+            dependsOn(commonMain.get())
         }
 
-        val nonJvmTest by creating {
-            dependsOn(commonTest)
+        jsMain {
+            dependsOn(get("nonJvmMain"))
         }
 
-        val jsMain by getting {
-            dependsOn(nonJvmMain)
+        wasmJsMain {
+            dependsOn(get("nonJvmMain"))
         }
 
-        val wasmJsMain by getting {
-            dependsOn(nonJvmMain)
+        appleMain {
+            dependsOn(get("nonJvmMain"))
         }
 
-        val appleMain by getting {
-            dependsOn(nonJvmMain)
-        }
-
-        val appleTest by getting {
-            dependsOn(nonJvmTest)
-        }
-
-    }
-}
-
-android {
-    namespace = "io.kamel.core.cache"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 21
     }
 }

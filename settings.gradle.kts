@@ -34,7 +34,8 @@ rootProject.name = "Kamel"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(
-    "kamel-samples",
+    "kamel-samples:shared",
+    "kamel-samples:android-app",
     "kamel-core",
     "kamel-image",
     "kamel-image-default",
@@ -46,5 +47,6 @@ include(
     "kamel-decoder:kamel-decoder-svg-std",
     "kamel-fetcher:kamel-fetcher-resources-jvm",
     "kamel-fetcher:kamel-fetcher-resources-android",
+    "kamel-fetcher:kamel-fetcher-resources-cmp",
     "kamel-mapper:kamel-mapper-resources-id-android"
 )

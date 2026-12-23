@@ -5,41 +5,24 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.multiplatform)
     alias(libs.plugins.org.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.com.android.library)
+    alias(libs.plugins.com.android.kotlin.multiplatform.library)
     alias(libs.plugins.com.vanniktech.maven.publish)
-}
-
-android {
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 21
-        multiDexEnabled = true
-    }
-
-    namespace = "io.kamel.decoder.svg.std"
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
-
 }
 
 kotlin {
     explicitApi = ExplicitApiMode.Warning
 
-    androidTarget {
-        publishLibraryVariants("release", "debug")
+    android {
+        namespace = "io.kamel.decoder.svg.std"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 21
     }
     jvm()
-    js(IR) {
+    js {
         useEsModules()
         browser()
     }
@@ -50,8 +33,6 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
-    iosX64()
-    macosX64()
     macosArm64()
     applyDefaultHierarchyTemplate()
     sourceSets {
@@ -61,7 +42,7 @@ kotlin {
                 implementation(projects.kamelCore)
 //                // todo: remove ktor dependency related to https://github.com/Kamel-Media/Kamel/issues/35
                 implementation(libs.ktor.client.core)
-                implementation(compose.ui)
+                implementation(libs.compose.ui)
             }
         }
 
@@ -71,20 +52,26 @@ kotlin {
             }
         }
 
-        val nonJvmMain by creating {
+        jvmMain {
+            dependencies {
+                implementation(libs.compose.components.resources)
+            }
+        }
+
+        create("nonJvmMain") {
             dependsOn(commonMain.get())
         }
 
         jsMain {
-            dependsOn(nonJvmMain)
+            dependsOn(get("nonJvmMain"))
         }
 
-        val wasmJsMain by getting {
-            dependsOn(nonJvmMain)
+        wasmJsMain {
+            dependsOn(get("nonJvmMain"))
         }
 
         appleMain {
-            dependsOn(nonJvmMain)
+            dependsOn(get("nonJvmMain"))
         }
     }
 }

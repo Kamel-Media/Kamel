@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.*
 import androidx.compose.ui.unit.Density
+import nl.adaptivity.xmlutil.ExperimentalXmlUtilApi
 import nl.adaptivity.xmlutil.dom2.*
 
 //  Parsing logic is the same as in Android implementation
@@ -225,6 +226,7 @@ internal fun Element.attributeOrNull(namespace: String, name: String): String? {
  *
  *  <path android:fillColor="red" ... />
  */
+@OptIn(ExperimentalXmlUtilApi::class)
 private fun Element.apptAttr(
     namespace: String, name: String
 ): Element? {

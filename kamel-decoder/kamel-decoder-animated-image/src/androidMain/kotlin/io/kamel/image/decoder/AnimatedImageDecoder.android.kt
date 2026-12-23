@@ -10,6 +10,7 @@ import androidx.core.graphics.drawable.toBitmap
 import io.kamel.core.AnimatedImage
 import io.kamel.core.config.ResourceConfig
 import io.kamel.core.decoder.Decoder
+import io.kamel.core.decoder.PeekableContent
 import io.ktor.utils.io.*
 import io.ktor.utils.io.jvm.javaio.*
 import kotlinx.coroutines.delay
@@ -21,6 +22,8 @@ import kotlin.reflect.KClass
 internal actual val AnimatedImageDecoder = object : Decoder<AnimatedImage> {
 
     override val outputKClass: KClass<AnimatedImage> = AnimatedImage::class
+
+    override suspend fun canDecode(content: PeekableContent): Boolean = isGif(content)
 
     override suspend fun decode(
         channel: ByteReadChannel, resourceConfig: ResourceConfig

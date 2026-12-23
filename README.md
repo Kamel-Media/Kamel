@@ -3,8 +3,8 @@
 [![Version](https://img.shields.io/maven-central/v/media.kamel/kamel-core?label=version&color=blue)](https://search.maven.org/search?q=media.kamel)
 [![Snapshot](https://img.shields.io/nexus/s/media.kamel/kamel-core?label=snapshot&server=https%3A%2F%2Fs01.oss.sonatype.org)](https://s01.oss.sonatype.org/content/repositories/snapshots/media/kamel/)
 [![License](https://img.shields.io/github/license/alialbaali/kamel)](http://www.apache.org/licenses/LICENSE-2.0)
-[![Kotlin](https://img.shields.io/badge/kotlin-v2.3.0-blue.svg?logo=kotlin)](http://kotlinlang.org)
-[![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-v1.10.0-blue)](https://github.com/JetBrains/compose-multiplatform)
+[![Kotlin](https://img.shields.io/badge/kotlin-v2.5.0-blue.svg?logo=kotlin)](http://kotlinlang.org)
+[![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-v1.13.0-blue)](https://github.com/JetBrains/compose-multiplatform)
 
 Kamel is an asynchronous media loading library for [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform). It provides a simple, customizable and
 efficient way to load, cache, decode and display images in your application. By default, it uses
@@ -13,8 +13,8 @@ Ktor client for loading resources.
 ## Table of contents
 
 - [Setup](#setup)
-    - [Multi-platform](#multi-platform)
-    - [Single-platform](#single-platform)
+    - [Default (Easy)](#default-setup)
+    - [Granular Dependencies (Advanced)](#granular-setup)
 - [Usage](#usage)
     - [Loading an image resource](#loading-an-image-resource)
         - [Platform specific implementations](#platform-specific-implementations)
@@ -50,7 +50,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation("media.kamel:kamel-image-default:1.0.9")
+                implementation("media.kamel:kamel-image-default:1.1.0")
                 // no need to specify ktor engines, one is included for each target
                 // ...
             }
@@ -61,7 +61,7 @@ kotlin {
 
 #### Granular Setup
 
-For a more granular setup, you can choose which modules to include in your project:
+For a more granular setup, you can choose which modules to include in your project to limit transitive dependencies:
 
 ```kotlin
 kotlin {
@@ -69,22 +69,22 @@ kotlin {
         commonMain {
             dependencies {
                 // core module (required)
-                implementation("media.kamel:kamel-image:1.0.9")
+                implementation("media.kamel:kamel-image:1.1.0")
                 
                 // Note: When using `kamel-image` a ktor engine is not included.
                 // To fetch remote images you also must ensure you add your own 
                 // ktor engine for each target.
                 
                 // optional modules (choose what you need and add them to your kamel config)
-                implementation("media.kamel:kamel-decoder-image-bitmap:1.0.9")
-                implementation("media.kamel:kamel-decoder-image-bitmap-resizing:1.0.9") // android only right now
-                implementation("media.kamel:kamel-decoder-image-vector:1.0.9")
-                implementation("media.kamel:kamel-decoder-svg-batik:1.0.9")
-                implementation("media.kamel:kamel-decoder-svg-std:1.0.9")
-                implementation("media.kamel:kamel-decoder-animated-image:1.0.9") // .gif support
+                implementation("media.kamel:kamel-decoder-image-bitmap:1.1.0")
+                implementation("media.kamel:kamel-decoder-image-bitmap-resizing:1.1.0") // android only right now
+                implementation("media.kamel:kamel-decoder-image-vector:1.1.0")
+                implementation("media.kamel:kamel-decoder-svg-batik:1.1.0")
+                implementation("media.kamel:kamel-decoder-svg-std:1.1.0")
+                implementation("media.kamel:kamel-decoder-animated-image:1.1.0") // .gif support
 
-                implementation("media.kamel:kamel-fetcher-resources-jvm:1.0.9")
-                implementation("media.kamel:kamel-fetcher-resources-android:1.0.9")
+                // optional fetcher for compose multiplatform resources
+                implementation("media.kamel:kamel-fetcher-resources-cmp:1.1.0")
                 // ...
             }
         }
@@ -92,7 +92,7 @@ kotlin {
         jvmMain {
             dependencies {
                 // optional modules (choose what you need and add them to your kamel config)
-                implementation("media.kamel:kamel-fetcher-resources-jvm:1.0.9")
+                implementation("media.kamel:kamel-fetcher-resources-jvm:1.1.0")
                 // ...
             }
         }
@@ -100,7 +100,7 @@ kotlin {
         androidMain {
             dependencies {
                 // optional modules (choose what you need and add them to your kamel config)
-                implementation("media.kamel:kamel-fetcher-resources-android:1.0.9")
+                implementation("media.kamel:kamel-fetcher-resources-android:1.1.0")
                 // ...
             }
         }
@@ -144,8 +144,13 @@ asyncPainterResource(data = URL("https://www.example.com/image.jpg"))
 // and more...
 ```
 
+On web, `file://` URLs are looked up in the
+[origin private file system](https://fs.spec.whatwg.org/#origin-private-file-system), then requested
+from the server hosting the page.
+
 `asyncPainterResource` can be used to load SVG, XML, JPEG, and PNG by default depending on the
-platform implementation.
+platform implementation. The format is detected from the content of the image, so URLs
+don't need a file extension.
 
 `asyncPainterResource` returns a `Resource<Painter>` object which can be used to display the image
 using `KamelImage` composable.
@@ -201,6 +206,22 @@ Assuming there's an `image.png` file in the `/res/raw` directory in the project:
 ```kotlin
 CompositionLocalProvider(LocalKamelConfig provides androidConfig) {
     asyncPainterResource(R.raw.image)
+}
+```
+
+#### Compose Multiplatform resources
+
+To load an image from Compose Multiplatform resources, you have to add `composeResourcesFetcher` to
+the `KamelConfig`:
+
+```kotlin
+val composeResourcesConfig = KamelConfig {
+    takeFrom(KamelConfig.Default)
+    composeResourcesFetcher()
+}
+
+CompositionLocalProvider(LocalKamelConfig provides composeResourcesConfig) {
+    asyncPainterResource(composeDrawable(Res.drawable.image))
 }
 ```
 
@@ -351,6 +372,29 @@ val customKamelConfig = KamelConfig {
 }
 
 ```
+
+#### Multiple decoders
+
+You can register several decoders with the same output type, such as one `Decoder<ImageBitmap>` per file format.
+Override `canDecode` to tell Kamel which images a decoder is for, and register format-specific decoders after general
+ones, since the last matching decoder is used:
+
+```kotlin
+object MyFormatDecoder : Decoder<ImageBitmap> {
+    override val outputKClass = ImageBitmap::class
+    override suspend fun canDecode(content: PeekableContent): Boolean =
+        content.peek(4).decodeToString() == "MYFT" // the file signature
+    override suspend fun decode(channel: ByteReadChannel, resourceConfig: ResourceConfig): ImageBitmap = TODO()
+}
+
+KamelConfig {
+    takeFrom(KamelConfig.Default) // decodes everything else
+    decoder(MyFormatDecoder)
+}
+```
+
+If you don't use the default SVG, XML or GIF decoder, your own decoder for that type has to override `canDecode`.
+Otherwise, Kamel loads those images as bitmaps.
 
 #### Memory cache size (number of entries to cache)
 
