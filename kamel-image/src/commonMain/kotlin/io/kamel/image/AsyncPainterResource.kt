@@ -55,22 +55,10 @@ public inline fun <I : Any> asyncPainterResource(
         }.apply(block).build()
     }
 
-    val cachedResource = remember(key) {
-        when (getDataSourceEnding(data)) {
-            "svg" -> kamelConfig.loadCachedResourceOrNull(data, kamelConfig.svgCache)
-            "xml" -> kamelConfig.loadCachedResourceOrNull(data, kamelConfig.imageVectorCache)
-            "gif" -> kamelConfig.loadCachedResourceOrNull(data, kamelConfig.animatedImageCache)
-            else -> kamelConfig.loadCachedResourceOrNull(data, kamelConfig.imageBitmapCache)
-        }
-    }
+    val cachedResource = remember(key) { kamelConfig.loadCachedImageResourceOrNull(data) }
 
     val painterResource by remember(key, resourceConfig) {
-        when (getDataSourceEnding(data)) {
-            "svg" -> kamelConfig.loadSvgResource(data, resourceConfig)
-            "xml" -> kamelConfig.loadImageVectorResource(data, resourceConfig)
-            "gif" -> kamelConfig.loadAnimatedImageResource(data, resourceConfig)
-            else -> kamelConfig.loadImageBitmapResource(data, resourceConfig)
-        }
+        kamelConfig.loadImageResource(data, resourceConfig)
     }.collectAsState(cachedResource ?: Resource.Loading(0F), resourceConfig.coroutineContext)
 
     val painterResourceWithFallbacks = when (painterResource) {
@@ -159,6 +147,7 @@ public inline fun BoxWithConstraintsScope.asyncPainterResource(
  * @param data Can be anything such as [String], [Url] or a [File].
  * @return [String] Which is the ending of the data (Url)
  */
+@Deprecated("No longer used, the image format is detected from its content")
 public fun <I : Any> getDataSourceEnding(data: I): String {
     val dataPath = when (data) {
         is Url -> data

@@ -5,41 +5,24 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.multiplatform)
     alias(libs.plugins.org.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.com.android.library)
+    alias(libs.plugins.com.android.kotlin.multiplatform.library)
     alias(libs.plugins.com.vanniktech.maven.publish)
-}
-
-android {
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 21
-        multiDexEnabled = true
-    }
-
-    namespace = "io.kamel.decoder.image.vector"
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
-
 }
 
 kotlin {
     explicitApi = ExplicitApiMode.Warning
 
-    androidTarget {
-        publishLibraryVariants("release", "debug")
+    android {
+        namespace = "io.kamel.decoder.image.vector"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 21
     }
     jvm()
-    js(IR) {
+    js {
         useEsModules()
         browser()
     }
@@ -50,8 +33,6 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
-    iosX64()
-    macosX64()
     macosArm64()
     applyDefaultHierarchyTemplate()
 
@@ -60,16 +41,22 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.kamelCore)
-                implementation(compose.ui)
+                implementation(libs.compose.ui)
                 // todo: remove ktor dependency related to https://github.com/Kamel-Media/Kamel/issues/35
                 implementation(libs.ktor.client.core)
             }
         }
 
-        val nonJvmAndAndroidMain by creating {
+        val nonJvmAndAndroidMain = create("nonJvmAndAndroidMain") {
             dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.pdvrieze.xmlutil.serialization)
+            }
+        }
+
+        jvmMain {
+            dependencies {
+                implementation(libs.compose.components.resources)
             }
         }
 
@@ -81,7 +68,7 @@ kotlin {
             dependsOn(nonJvmAndAndroidMain)
         }
 
-        val wasmJsMain by getting {
+        wasmJsMain {
             dependsOn(nonJvmAndAndroidMain)
         }
 

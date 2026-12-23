@@ -82,6 +82,9 @@ kotlin {
                 implementation("media.kamel:kamel-decoder-svg-batik:1.0.9")
                 implementation("media.kamel:kamel-decoder-svg-std:1.0.9")
                 implementation("media.kamel:kamel-decoder-animated-image:1.0.9") // .gif support
+
+                // optional fetcher for compose multiplatform resources
+                implementation("media.kamel:kamel-fetcher-resources-cmp:1.0.9")
                 // ...
             }
         }
@@ -141,8 +144,13 @@ asyncPainterResource(data = URL("https://www.example.com/image.jpg"))
 // and more...
 ```
 
+On web, `file://` URLs are looked up in the
+[origin private file system](https://fs.spec.whatwg.org/#origin-private-file-system), then requested
+from the server hosting the page.
+
 `asyncPainterResource` can be used to load SVG, XML, JPEG, and PNG by default depending on the
-platform implementation.
+platform implementation. The format is detected from the content of the image, so URLs
+don't need a file extension.
 
 `asyncPainterResource` returns a `Resource<Painter>` object which can be used to display the image
 using `KamelImage` composable.
@@ -198,6 +206,22 @@ Assuming there's an `image.png` file in the `/res/raw` directory in the project:
 ```kotlin
 CompositionLocalProvider(LocalKamelConfig provides androidConfig) {
     asyncPainterResource(R.raw.image)
+}
+```
+
+#### Compose Multiplatform resources
+
+To load an image from Compose Multiplatform resources, you have to add `composeResourcesFetcher` to
+the `KamelConfig`:
+
+```kotlin
+val composeResourcesConfig = KamelConfig {
+    takeFrom(KamelConfig.Default)
+    composeResourcesFetcher()
+}
+
+CompositionLocalProvider(LocalKamelConfig provides composeResourcesConfig) {
+    asyncPainterResource(composeDrawable(Res.drawable.image))
 }
 ```
 
@@ -348,6 +372,29 @@ val customKamelConfig = KamelConfig {
 }
 
 ```
+
+#### Multiple decoders
+
+You can register several decoders with the same output type, such as one `Decoder<ImageBitmap>` per file format.
+Override `canDecode` to tell Kamel which images a decoder is for, and register format-specific decoders after general
+ones, since the last matching decoder is used:
+
+```kotlin
+object MyFormatDecoder : Decoder<ImageBitmap> {
+    override val outputKClass = ImageBitmap::class
+    override suspend fun canDecode(content: PeekableContent): Boolean =
+        content.peek(4).decodeToString() == "MYFT" // the file signature
+    override suspend fun decode(channel: ByteReadChannel, resourceConfig: ResourceConfig): ImageBitmap = TODO()
+}
+
+KamelConfig {
+    takeFrom(KamelConfig.Default) // decodes everything else
+    decoder(MyFormatDecoder)
+}
+```
+
+If you don't use the default SVG, XML or GIF decoder, your own decoder for that type has to override `canDecode`.
+Otherwise, Kamel loads those images as bitmaps.
 
 #### Memory cache size (number of entries to cache)
 

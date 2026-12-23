@@ -4,6 +4,7 @@ package io.kamel.core.utils
 
 import io.kamel.core.config.KamelConfig
 import io.kamel.core.decoder.Decoder
+import io.kamel.core.decoder.PeekableContent
 import io.kamel.core.fetcher.Fetcher
 import kotlin.reflect.KClass
 
@@ -34,16 +35,13 @@ internal fun <T : Any> KamelConfig.findFetcherFor(data: T): Fetcher<T> {
     return fetcher as Fetcher<T>
 }
 
-internal inline fun <reified T : Any> KamelConfig.findDecoderFor(): Decoder<T> {
+internal suspend fun <T : Any> KamelConfig.findDecoderFor(type: KClass<T>, content: PeekableContent): Decoder<T> {
 
-    val type = T::class
+    val decodersOfType = decoders.filter { decoder -> decoder.outputKClass == type }
 
-    val decoder = decoders.findLast { decoder ->
-
-        val decoderType = decoder.outputKClass
-
-        decoderType == type
-    }
+    // The caller may know the type better than the decoders do, so use one even if they all reject the content
+    val decoder = decodersOfType.findLast { decoder -> decoder.canDecode(content) != false }
+        ?: decodersOfType.lastOrNull()
 
     checkNotNull(decoder) { "Unable to find a decoder for $type" }
 

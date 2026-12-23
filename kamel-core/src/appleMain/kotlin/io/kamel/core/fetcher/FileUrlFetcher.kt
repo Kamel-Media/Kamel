@@ -21,6 +21,6 @@ internal actual val FileUrlFetcher = object : Fetcher<Url> {
         get() = protocol.name == "file"
 
     override fun fetch(data: Url, resourceConfig: ResourceConfig): Flow<Resource<ByteReadChannel>> {
-        return FileFetcher.fetch(File(data.encodedPath), resourceConfig)
+        return FileFetcher.fetch(File(data.encodedPath.decodeURLPart()), resourceConfig)
     }
 }
