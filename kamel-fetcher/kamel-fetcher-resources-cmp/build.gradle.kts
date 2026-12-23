@@ -20,6 +20,7 @@ kotlin {
             }
         }
         minSdk = 21
+        withHostTest {}
     }
     jvm()
     js {
@@ -57,4 +58,13 @@ kotlin {
             }
         }
     }
+}
+
+// This test needs real Android resources, which aren't available in host tests
+tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
+    filter {
+        excludeTestsMatching("*.ComposeDrawableFetcherTest")
+        isFailOnNoMatchingTests = false
+    }
+    failOnNoDiscoveredTests = false
 }
