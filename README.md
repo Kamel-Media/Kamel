@@ -24,6 +24,7 @@ Ktor client for loading resources.
     - [Displaying an image resource](#displaying-an-image-resource)
         - [Crossfade animation](#crossfade-animation)
     - [Configuring Kamel](#configuring-kamel)
+        - [XML vector decoder](#xml-vector-decoder)
         - [Memory cache size (number of entries to cache)](#memory-cache-size-number-of-entries-to-cache)
         - [Disk cache size (in bytes)](#disk-cache-size-in-bytes)
     - [Applying Kamel configuration](#applying-kamel-configuration)
@@ -395,6 +396,25 @@ KamelConfig {
 
 If you don't use the default SVG, XML or GIF decoder, your own decoder for that type has to override `canDecode`.
 Otherwise, Kamel loads those images as bitmaps.
+
+#### XML vector decoder
+
+`imageVectorDecoder`, which is part of `KamelConfig.Default`, uses the decoder of Compose Multiplatform resources. The
+XML parser that Kamel used before on Android, iOS, macOS and web is available in an optional module, starting with the
+next release:
+
+```kotlin
+implementation("media.kamel:kamel-decoder-image-vector-xmlutil:<version>")
+```
+
+```kotlin
+KamelConfig {
+    takeFrom(KamelConfig.Default)
+    xmlUtilImageVectorDecoder()
+}
+```
+
+It ignores `android:autoMirrored`.
 
 #### Memory cache size (number of entries to cache)
 

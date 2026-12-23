@@ -52,26 +52,27 @@ kotlin {
             }
         }
 
-        jvmMain {
+        val nonAndroidMain = create("nonAndroidMain") {
+            dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.compose.components.resources)
             }
         }
 
-        create("nonJvmMain") {
-            dependsOn(commonMain.get())
+        jvmMain {
+            dependsOn(nonAndroidMain)
         }
 
         jsMain {
-            dependsOn(get("nonJvmMain"))
+            dependsOn(nonAndroidMain)
         }
 
         wasmJsMain {
-            dependsOn(get("nonJvmMain"))
+            dependsOn(nonAndroidMain)
         }
 
         appleMain {
-            dependsOn(get("nonJvmMain"))
+            dependsOn(nonAndroidMain)
         }
     }
 }

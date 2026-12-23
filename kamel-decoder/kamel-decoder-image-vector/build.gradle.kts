@@ -42,39 +42,10 @@ kotlin {
             dependencies {
                 api(projects.kamelCore)
                 implementation(libs.compose.ui)
+                implementation(libs.compose.components.resources)
                 // todo: remove ktor dependency related to https://github.com/Kamel-Media/Kamel/issues/35
                 implementation(libs.ktor.client.core)
             }
         }
-
-        val nonJvmAndAndroidMain = create("nonJvmAndAndroidMain") {
-            dependsOn(commonMain.get())
-            dependencies {
-                implementation(libs.pdvrieze.xmlutil.serialization)
-            }
-        }
-
-        jvmMain {
-            dependencies {
-                implementation(libs.compose.components.resources)
-            }
-        }
-
-        androidMain {
-            dependsOn(nonJvmAndAndroidMain)
-        }
-
-        jsMain {
-            dependsOn(nonJvmAndAndroidMain)
-        }
-
-        wasmJsMain {
-            dependsOn(nonJvmAndAndroidMain)
-        }
-
-        appleMain {
-            dependsOn(nonJvmAndAndroidMain)
-        }
-
     }
 }
