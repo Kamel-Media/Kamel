@@ -10,6 +10,7 @@ plugins {
 }
 
 kotlin {
+    compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
     explicitApi = ExplicitApiMode.Warning
 
     android {
@@ -20,7 +21,10 @@ kotlin {
             }
         }
         minSdk = 21
-        withHostTest {}
+        withHostTest {
+            // Adds the activity that Compose UI tests run in, from ui-test-manifest
+            isIncludeAndroidResources = true
+        }
     }
     jvm("desktopJvm")
     js {
@@ -58,6 +62,13 @@ kotlin {
 
         create("commonJvmMain") {
             dependsOn(commonMain.get())
+        }
+
+        getByName("androidHostTest") {
+            dependencies {
+                implementation(libs.robolectric)
+                implementation(libs.androidx.ui.test.manifest)
+            }
         }
 
         getByName("desktopJvmTest") {

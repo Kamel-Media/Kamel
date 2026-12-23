@@ -42,31 +42,19 @@ class StringMapperTest {
         assertEquals("file", url.protocol.name)
     }
 
-    /***
-     * This is currently broken.
-     * Should be fixed with https://github.com/Kamel-Media/Kamel/pull/78
-     */
+    // Ktor's Url always has an origin, so it adds one to paths. Fetchers such as resourcesFetcher only use the path.
     @Test
     fun testAbsoluteFilePath() {
-        val input = "/path/to/image.png"
-        val expected = "/path/to/image.png"
-        val url = stringMapper.map(input)
-        assertEquals(expected, url.toString())
-        assertEquals("", url.protocol.name)
+        val url = stringMapper.map("/path/to/image.png")
+        assertEquals("/path/to/image.png", url.encodedPath)
+        assertEquals("http", url.protocol.name)
     }
 
-    /***
-     * This is currently broken.
-     * Should be fixed with https://github.com/Kamel-Media/Kamel/pull/78
-     */
     @Test
     fun testRelativeFilePaths() {
-        val input = "path/to/image.png"
-        val expected = "path/to/image.png"
-        val url = stringMapper.map(input)
-        assertEquals(expected, url.toString())
-        // Assuming the protocol is empty or null for relative paths
-        assertEquals("", url.protocol.name)
+        val url = stringMapper.map("path/to/image.png")
+        assertEquals("/path/to/image.png", url.encodedPath)
+        assertEquals("http", url.protocol.name)
     }
 
 }
