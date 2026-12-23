@@ -11,6 +11,7 @@ plugins {
 
 kotlin {
     explicitApi = ExplicitApiMode.Warning
+    compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 
     android {
         namespace = "io.kamel.fetcher.resources.cmp"
@@ -52,19 +53,17 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
             }
         }
+        getByName("androidHostTest") {
+            // Compose doesn't include test resources in Android host tests, so use the ones prepared for the JVM tests
+            resources.srcDir(tasks.named("assembleJvmTestResources"))
+            dependencies {
+                implementation(libs.robolectric)
+            }
+        }
         jvmTest {
             dependencies {
                 implementation(libs.compose.ui)
             }
         }
     }
-}
-
-// This test needs real Android resources, which aren't available in host tests
-tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
-    filter {
-        excludeTestsMatching("*.ComposeDrawableFetcherTest")
-        isFailOnNoMatchingTests = false
-    }
-    failOnNoDiscoveredTests = false
 }

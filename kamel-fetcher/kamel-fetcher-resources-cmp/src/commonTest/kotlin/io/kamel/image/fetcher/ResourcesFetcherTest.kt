@@ -17,7 +17,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class ComposeDrawableFetcherTest {
+class ComposeDrawableFetcherTest : ComposeResourcesTest() {
 
     @Test
     fun fetchReturnsPngBytes() = runTest {
