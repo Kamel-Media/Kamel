@@ -28,7 +28,7 @@ public interface Cache<K, V> {
     /**
      * Removes the specified key and its corresponding value from this cache.
      *
-     * @return true if the key was present in the cache, or `null` if there's no value associated with this [key].
+     * @return `true` if the [key] was present in the cache, or `false` otherwise.
      */
     public fun remove(key: K): Boolean
 

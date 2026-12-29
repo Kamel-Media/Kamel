@@ -33,7 +33,8 @@ class LruCacheTest {
         assertEquals(1, cache.size)
         assertTrue { cache["Key"] == 5 }
 
-        cache.remove("Key")
+        assertTrue(cache.remove("Key"))
+        assertFalse(cache.remove("Key"))
 
         assertEquals(0, cache.size)
         assertNull(cache["Key"])
