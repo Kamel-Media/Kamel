@@ -22,6 +22,7 @@ internal class LruCache<K : Any, V : Any>(override val maxSize: Int) : Cache<K, 
     override fun set(key: K, value: V) = cache.put(key, value)
 
     override fun remove(key: K): Boolean {
+        if (cache.get(key) == null) return false
         cache.invalidate(key)
         return true
     }
